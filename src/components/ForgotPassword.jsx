@@ -93,6 +93,7 @@ function ForgotPassword({ onBackToLogin }) {
         >
           ← Back to Login
         </button>
+        
 
       </div>
 
