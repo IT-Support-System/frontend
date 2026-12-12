@@ -97,6 +97,16 @@ body {
   margin-top: 7px;
 }
 
+.form-error {
+  background-color: #fcebea;
+  color: #922b21;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .password-help {
   color: #BBBFC2;
   font-size: 12px;
@@ -157,6 +167,13 @@ body {
 
 .submit-btn:hover {
   background-color: #65949C;
+}
+
+.submit-btn:disabled,
+.forgot-link button:disabled,
+.back-link:disabled {
+  cursor: wait;
+  opacity: 0.7;
 }
 
 .submit-btn:focus-visible,

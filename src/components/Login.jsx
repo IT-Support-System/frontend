@@ -6,6 +6,7 @@ import {
   validatePassword,
   getPasswordStrength
 } from "../utils/validation";
+import { login } from "../utils/api";
 
 function Login({ onForgotPassword }) {
 
@@ -14,10 +15,13 @@ function Login({ onForgotPassword }) {
 
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   const strength = getPasswordStrength(password);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const newErrors = {};
@@ -40,9 +44,23 @@ function Login({ onForgotPassword }) {
 
     setErrors(newErrors);
 
-    if (Object.keys(newErrors).length === 0) {
-      // TODO: Connect your authentication API here.
-      alert("Login form submitted successfully!");
+    if (Object.keys(newErrors).length > 0) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    setFormError("");
+    setSuccessMessage("");
+
+    try {
+      await login({ email: email.trim(), password });
+      setSuccessMessage("Signed in successfully.");
+    } catch (error) {
+      setFormError(
+        error instanceof Error ? error.message : "The login request failed."
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -71,6 +89,8 @@ function Login({ onForgotPassword }) {
               onChange={(e) => {
                 setEmail(e.target.value);
                 setErrors(prev => ({ ...prev, email: "" }));
+                setFormError("");
+                setSuccessMessage("");
               }}
               aria-invalid={!!errors.email}
               aria-describedby={errors.email ? "email-error" : undefined}
@@ -98,6 +118,8 @@ function Login({ onForgotPassword }) {
                 onChange={(e) => {
                   setPassword(e.target.value);
                   setErrors(prev => ({ ...prev, password: "" }));
+                  setFormError("");
+                  setSuccessMessage("");
                 }}
                 aria-invalid={!!errors.password}
                 aria-describedby="password-help"
@@ -137,14 +159,32 @@ function Login({ onForgotPassword }) {
           <div className="forgot-link">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={onForgotPassword}
             >
               Forgot Password?
             </button>
           </div>
 
-          <button type="submit" className="submit-btn">
-            Login
+          {formError && (
+            <div className="form-error" role="alert">
+              {formError}
+            </div>
+          )}
+
+          {successMessage && (
+            <div className="success-message" role="status">
+              {successMessage}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="submit-btn"
+            disabled={isSubmitting}
+            aria-busy={isSubmitting}
+          >
+            {isSubmitting ? "Signing in..." : "Login"}
           </button>
 
         </form>

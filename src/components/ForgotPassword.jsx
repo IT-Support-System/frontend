@@ -2,18 +2,22 @@
 import React, { useState } from "react";
 
 import { validateEmail } from "../utils/validation";
+import { requestPasswordReset } from "../utils/api";
 
 function ForgotPassword({ onBackToLogin }) {
 
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
   const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     setMessage("");
     setError("");
+    setFormError("");
 
     if (!email.trim()) {
       setError("Email address is required.");
@@ -25,12 +29,22 @@ function ForgotPassword({ onBackToLogin }) {
       return;
     }
 
-    // TODO: Connect your password reset API here.
-    // No actual email will be sent in this demo.
+    setIsSubmitting(true);
 
-    setMessage(
-      "If an account exists with this email, password reset instructions can be sent."
-    );
+    try {
+      await requestPasswordReset(email.trim());
+      setMessage(
+        "If an account exists with this email, password reset instructions will be sent."
+      );
+    } catch (requestError) {
+      setFormError(
+        requestError instanceof Error
+          ? requestError.message
+          : "The password reset request failed."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -60,6 +74,7 @@ function ForgotPassword({ onBackToLogin }) {
               onChange={(e) => {
                 setEmail(e.target.value);
                 setError("");
+                setFormError("");
                 setMessage("");
               }}
               aria-invalid={!!error}
@@ -74,14 +89,25 @@ function ForgotPassword({ onBackToLogin }) {
 
           </div>
 
+          {formError && (
+            <div className="form-error" role="alert">
+              {formError}
+            </div>
+          )}
+
           {message && (
             <div className="success-message" role="status">
               {message}
             </div>
           )}
 
-          <button type="submit" className="submit-btn">
-            Reset Password
+          <button
+            type="submit"
+            className="submit-btn"
+            disabled={isSubmitting}
+            aria-busy={isSubmitting}
+          >
+            {isSubmitting ? "Sending..." : "Reset Password"}
           </button>
 
         </form>
@@ -89,6 +115,7 @@ function ForgotPassword({ onBackToLogin }) {
         <button
           type="button"
           className="back-link"
+          disabled={isSubmitting}
           onClick={onBackToLogin}
         >
           ← Back to Login
