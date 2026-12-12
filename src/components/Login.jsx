@@ -86,6 +86,7 @@ function Login({ onForgotPassword }) {
               type="email"
               placeholder="Enter your email"
               value={email}
+              disabled={isSubmitting}
               onChange={(e) => {
                 setEmail(e.target.value);
                 setErrors(prev => ({ ...prev, email: "" }));
@@ -115,6 +116,7 @@ function Login({ onForgotPassword }) {
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
                 value={password}
+                disabled={isSubmitting}
                 onChange={(e) => {
                   setPassword(e.target.value);
                   setErrors(prev => ({ ...prev, password: "" }));
@@ -122,7 +124,11 @@ function Login({ onForgotPassword }) {
                   setSuccessMessage("");
                 }}
                 aria-invalid={!!errors.password}
-                aria-describedby="password-help"
+                aria-describedby={
+                  errors.password
+                    ? "password-error password-help"
+                    : "password-help"
+                }
               />
 
               <button
@@ -136,7 +142,7 @@ function Login({ onForgotPassword }) {
             </div>
 
             {errors.password && (
-              <span className="error" role="alert">
+              <span className="error" id="password-error" role="alert">
                 {errors.password}
               </span>
             )}

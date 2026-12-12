@@ -71,6 +71,7 @@ function ForgotPassword({ onBackToLogin }) {
               type="email"
               placeholder="Enter your email"
               value={email}
+              disabled={isSubmitting}
               onChange={(e) => {
                 setEmail(e.target.value);
                 setError("");
